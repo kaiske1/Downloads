@@ -3,17 +3,21 @@
 body{margin:0;padding:16px;background:#333;color:#fff;font:15px Merriweather,Georgia,serif}
 .bar{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;background:#333;padding:8px 0}
 input,select{padding:10px;border-radius:6px;border:1px solid #666;background:#222;color:#fff;font:inherit}
-input{flex:1 1 220px}
+input[type=search]{flex:1 1 180px}
 a{display:flex;gap:12px;align-items:center;padding:8px;border-bottom:1px solid #4a4a4a;color:#fff;text-decoration:none}
 a:hover,a:focus{background:#444}
 .c{width:52px;height:52px;flex:none;background:#555;display:grid;place-items:center;overflow:hidden;border-radius:4px}
 .c img{width:100%;height:100%;object-fit:cover}
-fieldset{flex-basis:100%;border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 16px}legend{float:left;margin-right:16px;padding:0}label{display:flex;gap:6px;align-items:center;cursor:pointer}input[type=checkbox]{flex:none;width:16px;height:16px;margin:0}
+.bar{align-items:center}.bar>*{min-width:0}
+details{position:relative}summary{list-style:none;cursor:pointer;padding:10px 12px;border-radius:6px;border:1px solid #666;background:#222;white-space:nowrap;user-select:none}summary::-webkit-details-marker{display:none}
+#pn{position:absolute;right:0;top:calc(100% + 4px);z-index:5;width:max-content;max-width:calc(100vw - 32px);max-height:60vh;overflow:auto;background:#222;border:1px solid #666;border-radius:8px;padding:6px;box-shadow:0 6px 20px #0008}
+#pn button{width:100%;margin-top:4px;padding:10px;border-radius:6px;border:1px solid #666;background:#444;color:#fff;font:inherit;cursor:pointer}
+label{display:flex;gap:12px;align-items:center;cursor:pointer;padding:11px 10px;border-radius:6px}label:hover{background:#333}input[type=checkbox]{flex:none;width:20px;height:20px;margin:0}
 .t{flex:1}.s{color:#bbb}.y{color:#999;font-size:13px}
 </style></head><body>
 <div class="bar"><input id="q" type="search" placeholder="Search song or artist..." aria-label="Search">
 <select id="ord" aria-label="Sort"><option value="0">A–Z by song</option><option value="1">A–Z by artist</option></select>
-<fieldset id="idiomas"><legend>Languages</legend></fieldset></div>
+<details id="dd"><summary id="sm">Languages ▾</summary><div id="pn"><div id="idiomas"></div><button type="button" id="cl">Clear</button></div></details></div>
 <p class="y" id="n"></p><div id="lista"></div>
 <script>
 // [song, artist, language, Drive link, cover (optional)]
@@ -590,7 +594,10 @@ uniq(2).forEach(v=>{const l=el("label",""),c=document.createElement("input");c.t
 function put(box,u){if(!u)return;const i=new Image();i.alt="";i.onload=()=>box.replaceChildren(i);i.src=u}
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)return;io.unobserve(x.target);const s=x.target.song;put(x.target,s[4])}));
 function el(tag,cls,txt){const e=document.createElement(tag);e.className=cls;if(txt)e.textContent=txt;return e}
-function render(){const q=norm($("q").value),o=+$("ord").value,sel=[...document.querySelectorAll("#idiomas input:checked")].map(c=>c.value);
+function upd(){const n=document.querySelectorAll("#idiomas input:checked").length;$("sm").textContent="Languages"+(n?" ("+n+")":"")+" ▾"}
+$("cl").onclick=()=>{document.querySelectorAll("#idiomas input").forEach(c=>c.checked=false);render()};
+document.addEventListener("click",e=>{if(!$("dd").contains(e.target))$("dd").open=false});
+function render(){upd();const q=norm($("q").value),o=+$("ord").value,sel=[...document.querySelectorAll("#idiomas input:checked")].map(c=>c.value);
 const r=SONGS.filter(s=>norm(s[0]+" "+s[1]).includes(q)&&(!sel.length||sel.includes(s[2]))).sort((a,b)=>a[o].localeCompare(b[o])||a[0].localeCompare(b[0]));
 $("n").textContent=r.length+(r.length===1?" song":" songs");io.disconnect();
 $("lista").replaceChildren(...r.map(s=>{const a=el("a","");a.href=s[3];a.target="_blank";a.rel="noopener";const c=el("span","c","♪");c.song=s;const t=el("span","t",s[0]+" ");t.append(el("span","s","/ "+s[1]));a.append(c,t);io.observe(c);return a}))}
